@@ -35,6 +35,8 @@
     --yellow-d: #EAB308;
     --yellow-t: #FEF9C3;
     --yellow-t2: #FEFCE8;
+    --block: #9AA0A8;
+    --board: #5E646C;
     --radius: 16px;
     --shadow: 0 1px 2px rgba(24, 24, 24, .05), 0 6px 18px rgba(24, 24, 24, .05);
   }
@@ -76,15 +78,6 @@
   .logo i:nth-child(4) { background: var(--red); }
   .hero h1 { margin: 0; font-size: clamp(20px, 5.4vw, 26px); font-weight: 900; letter-spacing: -.8px; line-height: 1.2; }
   .hero h1 em { font-style: normal; color: var(--orange); }
-  .hero .sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
-  .overall { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; }
-  .overall-pill {
-    background: var(--ink); color: #fff; font-weight: 800; font-size: 12.5px;
-    padding: 7px 11px; border-radius: 999px; white-space: nowrap;
-  }
-  .overall-pill b { color: var(--yellow); font-size: 14px; }
-  .overall-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
-  .overall-sub b { color: var(--orange-d); }
 
   /* ── 회차 선택 ── */
   .round-nav {
@@ -95,18 +88,16 @@
   .round-nav::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
   .chip {
     flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
-    border-radius: 13px; padding: 6px 9px 5px; min-width: 58px; text-align: center; line-height: 1.15;
-    transition: border-color .12s, background .12s, transform .12s;
+    border-radius: 11px; padding: 0; width: 38px; height: 38px; text-align: center; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color .12s, background .12s, color .12s, box-shadow .12s;
   }
-  .chip .r { display: block; font-size: 14px; font-weight: 900; letter-spacing: -.3px; }
-  .chip .p { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .chip .r { display: block; font-size: 15px; font-weight: 900; letter-spacing: -.3px; }
   .chip:hover { border-color: var(--orange-line); }
-  .chip.active { border-color: var(--orange); background: var(--orange-t); box-shadow: 0 0 0 2px rgba(249, 115, 22, .14); }
-  .chip.active .r { color: var(--orange-d); }
-  .chip.done { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .chip.done .p { color: var(--yellow); }
-  .chip.done.active { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(249, 115, 22, .3); }
-  .chip.done .r::after { content: " ✓"; color: var(--yellow); }
+  .chip.active { border-color: var(--orange); background: var(--orange-t); color: var(--orange-d); box-shadow: 0 0 0 2px rgba(249, 115, 22, .2); }
+  .chip.done { background: var(--orange); border-color: var(--orange-d); color: #fff; }
+  .chip.done:hover { background: var(--orange-d); }
+  .chip.done.active { background: var(--orange); border-color: var(--orange-d); color: #fff; box-shadow: 0 0 0 2.5px var(--ink); }
 
   /* ── 회차 메타 / 이동 ── */
   .roundbar {
@@ -114,7 +105,7 @@
   }
   .roundbar .rlabel { font-size: 20px; font-weight: 900; letter-spacing: -.6px; }
   .roundbar .rlabel span { color: var(--orange); }
-  .roundbar .rmeta { font-size: 11.5px; color: var(--muted); font-weight: 700; flex: 1 1 auto; min-width: 0; }
+  .roundbar .rlabel { flex: 1 1 auto; }
   .navbtn {
     border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2); border-radius: 11px;
     padding: 7px 11px; font-size: 12.5px; font-weight: 800;
@@ -173,11 +164,11 @@
   .board {
     width: 100%; max-width: 470px; display: grid;
     grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
-    gap: 2px; background: var(--ink); padding: 3px; border-radius: 8px;
+    gap: 2px; background: var(--board); padding: 3px; border-radius: 8px;
     box-shadow: 0 3px 10px rgba(24, 24, 24, .12);
   }
   .cell { position: relative; aspect-ratio: 1 / 1; background: #fff; border-radius: 2px; overflow: hidden; }
-  .cell.block { background: var(--ink-2); }
+  .cell.block { background: var(--block); }
   .cell:not(.block) { cursor: pointer; }
   .cell .num {
     position: absolute; top: 2px; left: 4px; z-index: 2;
@@ -301,7 +292,7 @@
       border: 1.6pt solid #222;
     }
     .ps-cell { position: relative; aspect-ratio: 1 / 1; border: .7pt solid #222; box-sizing: border-box; }
-    .ps-cell.ps-block { background: #222; }
+    .ps-cell.ps-block { background: #555B63; }
     .ps-num { position: absolute; top: .8mm; left: 1.2mm; font-size: 8.5pt; font-weight: 800; line-height: 1; }
     .ps-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
     .ps-col { min-width: 0; }
@@ -320,12 +311,7 @@
       <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div>
         <h1>경제신문 <em>낱말퍼즐</em></h1>
-        <p class="sub">가로세로로 익히는 경제·시사 낱말 · 1회~14회 (원본 사진 14장)</p>
       </div>
-    </div>
-    <div class="overall" aria-live="polite">
-      <div class="overall-pill">완료 <b id="ovDone">0</b> / 14회</div>
-      <div class="overall-sub">맞힌 단어 <b id="ovWords">0</b> / <span id="ovTotal">0</span></div>
     </div>
   </header>
 
@@ -334,7 +320,6 @@
   <div class="roundbar">
     <button class="navbtn" id="prevBtn" type="button" aria-label="이전 회차">◀ 이전</button>
     <div class="rlabel" id="roundLabel">1<span>회</span></div>
-    <div class="rmeta" id="roundMeta"></div>
     <select class="round-select" id="roundSelect" aria-label="회차 선택"></select>
     <button class="navbtn" id="nextBtn" type="button" aria-label="다음 회차">다음 ▶</button>
   </div>
@@ -524,9 +509,9 @@
 
   /* ── DOM 만들기 ── */
   function initDom() {
-    ['roundNav', 'roundLabel', 'roundMeta', 'roundSelect', 'prevBtn', 'nextBtn', 'wordPanel', 'pBadge', 'pClue',
+    ['roundNav', 'roundLabel', 'roundSelect', 'prevBtn', 'nextBtn', 'wordPanel', 'pBadge', 'pClue',
       'wordForm', 'wordInput', 'wordSubmit', 'pMsg', 'board', 'gradeBtn', 'hintBtn', 'resetBtn', 'printBtn',
-      'feedback', 'acrossList', 'downList', 'printSheet', 'ovDone', 'ovWords', 'ovTotal'].forEach(function (id) {
+      'feedback', 'acrossList', 'downList', 'printSheet'].forEach(function (id) {
         el[id] = $(id);
       });
   }
@@ -558,7 +543,6 @@
     updatePanel();
     applyStates();
     buildPrintSheet();
-    refreshOverall();
     // hide feedback except completed banner
     el.feedback.className = 'feedback';
     el.feedback.innerHTML = '';
@@ -569,10 +553,6 @@
 
   function renderRoundHeader() {
     el.roundLabel.innerHTML = cur + '<span>회</span>';
-    var ac = ctx.rd.entries.filter(function (e) { return e.dir === 'A'; }).length;
-    var dc = ctx.rd.entries.filter(function (e) { return e.dir === 'D'; }).length;
-    var photo = (ctx.rd.photo || '').split('-')[0];
-    el.roundMeta.textContent = '사진 ' + photo + ' · 가로 ' + ac + ' · 세로 ' + dc + ' · ' + ctx.rd.entries.length + '단어';
     el.prevBtn.disabled = cur <= 1;
     el.nextBtn.disabled = cur >= MAX_ROUND;
     el.printBtn.setAttribute('aria-label', cur + '회 퍼즐 인쇄');
@@ -586,8 +566,8 @@
       b.type = 'button';
       b.className = 'chip' + (rd.id === cur ? ' active' : '') + (info.done ? ' done' : '');
       b.setAttribute('aria-pressed', rd.id === cur ? 'true' : 'false');
-      b.setAttribute('aria-label', rd.id + '회' + (info.done ? ' 완료' : ' ' + info.correct + '/' + info.total + '단어'));
-      b.innerHTML = '<span class="r">' + rd.id + '회</span><span class="p">' + (info.done ? '완료' : info.correct + '/' + info.total) + '</span>';
+      b.setAttribute('aria-label', rd.id + '회' + (info.done ? ' (완료)' : ''));
+      b.innerHTML = '<span class="r">' + rd.id + '</span>';
       b.addEventListener('click', function () { switchRound(rd.id); });
       frag.appendChild(b);
     });
@@ -596,9 +576,7 @@
     // select
     var optHtml = '';
     ROUNDS.forEach(function (rd) {
-      var info = roundProgress(rd.id);
-      optHtml += '<option value="' + rd.id + '"' + (rd.id === cur ? ' selected' : '') + '>' + rd.id + '회' +
-        (info.done ? ' ✓ 완료' : ' (' + info.correct + '/' + info.total + ')') + '</option>';
+      optHtml += '<option value="' + rd.id + '"' + (rd.id === cur ? ' selected' : '') + '>' + rd.id + '회</option>';
     });
     el.roundSelect.innerHTML = optHtml;
     // keep active chip visible
@@ -608,19 +586,6 @@
       var target = act.offsetLeft - nav.clientWidth / 2 + act.clientWidth / 2;
       if (target > 0 && nav.scrollTo) nav.scrollTo({ left: target, behavior: 'smooth' });
     }
-  }
-
-  function refreshOverall() {
-    var doneRounds = 0, totalWords = 0, totalEntries = 0;
-    ROUNDS.forEach(function (rd) {
-      var info = roundProgress(rd.id);
-      if (info.done) doneRounds++;
-      totalWords += info.correct;
-      totalEntries += info.total;
-    });
-    el.ovDone.textContent = doneRounds;
-    el.ovWords.textContent = totalWords;
-    el.ovTotal.textContent = totalEntries;
   }
 
   /* ── 격자 렌더 ── */
@@ -853,7 +818,6 @@
   }
   function updateProgressUi() {
     renderNav();
-    refreshOverall();
   }
 
   function showCompletedBanner() {
