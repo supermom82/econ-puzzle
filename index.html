@@ -851,14 +851,6 @@
     }
     focusInput();
   }
-  function tryAutoCommit() {
-    if (composing) return;
-    var e = selId ? ctx.byId[selId] : null;
-    if (!e) return;
-    var chars = hangulChars(el.wordInput.value);
-    if (chars.length === e.len) submitWord(false);
-  }
-
   function updateProgressUi() {
     renderNav();
     refreshOverall();
@@ -1023,15 +1015,19 @@
     el.roundSelect.addEventListener('change', function () { switchRound(parseInt(el.roundSelect.value, 10)); });
     el.prevBtn.addEventListener('click', function () { switchRound(cur - 1); });
     el.nextBtn.addEventListener('click', function () { switchRound(cur + 1); });
-    el.wordForm.addEventListener('submit', function (ev) { ev.preventDefault(); submitWord(true); });
     el.wordInput.addEventListener('compositionstart', function () { composing = true; });
-    el.wordInput.addEventListener('compositionend', function () {
-      composing = false;
-      setTimeout(tryAutoCommit, 0);
-    });
-    el.wordInput.addEventListener('input', function (ev) {
-      if (composing || (ev && ev.isComposing)) return;
-      tryAutoCommit();
+    el.wordInput.addEventListener('compositionend', function () { composing = false; });
+    el.wordForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      // 자동 확정하지 않고, 사용자가 입력 버튼·Enter(완료)를 누른 이때만 격자에 채운다.
+      // 조합 중이던 마지막 글자까지 확정된 값으로 판정하도록 조합을 먼저 끝낸다.
+      if (composing) {
+        composing = false;
+        try { el.wordInput.blur(); } catch (e) {}
+        setTimeout(function () { submitWord(true); }, 0);
+        return;
+      }
+      submitWord(true);
     });
     el.gradeBtn.addEventListener('click', grade);
     el.hintBtn.addEventListener('click', hintOne);
