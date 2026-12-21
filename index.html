@@ -485,11 +485,16 @@
     }
     return '';
   }
-  function entryCorrect(e) { return R(cur).entries[e.id] === e.answer; }
+  function entrySolved(e) {
+    var cs = cellsOf(e);
+    for (var i = 0; i < cs.length; i++) {
+      if (cellLetter(cs[i][0], cs[i][1]) !== e.answer.charAt(i)) return false;
+    }
+    return true;
+  }
   function counts() {
-    var data = R(cur);
     var totalEntries = ctx.rd.entries.length, correctEntries = 0;
-    ctx.rd.entries.forEach(function (e) { if (entryCorrect(e)) correctEntries++; });
+    ctx.rd.entries.forEach(function (e) { if (entrySolved(e)) correctEntries++; });
     var filledCells = 0, correctCells = 0, wrongCells = 0;
     for (var r = 0; r < ctx.rd.rows; r++) {
       for (var c = 0; c < ctx.rd.cols; c++) {
@@ -509,8 +514,11 @@
   }
   function roundProgress(rid) {
     var rc = buildCtx(rid), data = R(rid);
+    var savedCur = cur, savedCtx = ctx;
+    cur = rid; ctx = rc;
     var correct = 0;
-    rc.rd.entries.forEach(function (e) { if (data.entries[e.id] === e.answer) correct++; });
+    rc.rd.entries.forEach(function (e) { if (entrySolved(e)) correct++; });
+    cur = savedCur; ctx = savedCtx;
     return { correct: correct, total: rc.rd.entries.length, done: correct === rc.rd.entries.length };
   }
 
@@ -536,7 +544,7 @@
       selId = keepSel;
       activeCell = Array.isArray(data.active) && data.active.length === 2 ? data.active : null;
     } else {
-      var firstUn = ctx.rd.entries.filter(function (e) { return data.entries[e.id] !== e.answer; })[0] || ctx.rd.entries[0];
+      var firstUn = ctx.rd.entries.filter(function (e) { return !entrySolved(e); })[0] || ctx.rd.entries[0];
       selId = firstUn ? firstUn.id : null;
       activeCell = selId ? cellsOf(ctx.byId[selId])[0] : null;
       data.sel = selId; data.active = activeCell;
@@ -722,7 +730,7 @@
     function applyClueState(btn) {
       var e = ctx.byId[btn.dataset.id];
       if (!e) return;
-      var ok = entryCorrect(e);
+      var ok = entrySolved(e);
       btn.classList.toggle('active', e.id === selId);
       btn.classList.toggle('solved', ok && (graded || data.completed));
       btn.classList.toggle('wrong', graded && !!data.entries[e.id] && !ok);
@@ -899,8 +907,8 @@
   function hintOne() {
     var data = R(cur);
     var e = selId ? ctx.byId[selId] : null;
-    if (!e || entryCorrect(e)) {
-      e = ctx.rd.entries.filter(function (w) { return !entryCorrect(w); })[0] || null;
+    if (!e || entrySolved(e)) {
+      e = ctx.rd.entries.filter(function (w) { return !entrySolved(w); })[0] || null;
     }
     if (!e) {
       showFeedback('🎉 모든 단어를 이미 맞혔어요! <b>채점하기</b>로 최종 점검해 보세요.', 'good');
