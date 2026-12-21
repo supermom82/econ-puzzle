@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>경제신문 낱말퍼즐</title>
+<meta name="description" content="경제신문 가로세로 낱말퍼즐 1회~14회 — 단어를 통째로 입력해 채우는 무료 낱말퍼즐 웹앱" />
+<meta name="theme-color" content="#F6F6F6" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="경제퍼즐" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="manifest" href="manifest.webmanifest?v=20261221a" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261221a" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261221a" />
+<style>
+  :root {
+    --bg: #F6F6F6;
+    --card: #FFFFFF;
+    --line: #E5E5E5;
+    --line-2: #D4D4D4;
+    --ink: #222222;
+    --ink-2: #3A3A3A;
+    --muted: #6B6B6B;
+    --orange: #F97316;
+    --orange-d: #EA580C;
+    --orange-t: #FFF7ED;
+    --orange-m: #FFEDD5;
+    --orange-line: #FDBA74;
+    --red: #EF4444;
+    --red-d: #DC2626;
+    --red-t: #FEE2E2;
+    --red-line: #FCA5A5;
+    --yellow: #FACC15;
+    --yellow-d: #EAB308;
+    --yellow-t: #FEF9C3;
+    --yellow-t2: #FEFCE8;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(24, 24, 24, .05), 0 6px 18px rgba(24, 24, 24, .05);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  button, input, select { font-family: inherit; }
+  button { cursor: pointer; }
+  #app { max-width: 1120px; margin: 0 auto; padding: 14px 14px 40px; }
+
+  /* ── 헤더 ── */
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 240px; }
+  .logo {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 13px; background: var(--ink);
+    display: grid; gap: 3px; grid-template-columns: 1fr 1fr; padding: 8px;
+  }
+  .logo i { border-radius: 3px; display: block; }
+  .logo i:nth-child(1) { background: var(--orange); }
+  .logo i:nth-child(2) { background: #FFFFFF; }
+  .logo i:nth-child(3) { background: var(--yellow); }
+  .logo i:nth-child(4) { background: var(--red); }
+  .hero h1 { margin: 0; font-size: clamp(20px, 5.4vw, 26px); font-weight: 900; letter-spacing: -.8px; line-height: 1.2; }
+  .hero h1 em { font-style: normal; color: var(--orange); }
+  .hero .sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .overall { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; }
+  .overall-pill {
+    background: var(--ink); color: #fff; font-weight: 800; font-size: 12.5px;
+    padding: 7px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .overall-pill b { color: var(--yellow); font-size: 14px; }
+  .overall-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .overall-sub b { color: var(--orange-d); }
+
+  /* ── 회차 선택 ── */
+  .round-nav {
+    margin-top: 12px; display: flex; gap: 7px; overflow-x: auto; padding: 3px 2px 8px;
+    scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+  }
+  .round-nav::-webkit-scrollbar { height: 6px; }
+  .round-nav::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
+  .chip {
+    flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 13px; padding: 6px 9px 5px; min-width: 58px; text-align: center; line-height: 1.15;
+    transition: border-color .12s, background .12s, transform .12s;
+  }
+  .chip .r { display: block; font-size: 14px; font-weight: 900; letter-spacing: -.3px; }
+  .chip .p { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .chip:hover { border-color: var(--orange-line); }
+  .chip.active { border-color: var(--orange); background: var(--orange-t); box-shadow: 0 0 0 2px rgba(249, 115, 22, .14); }
+  .chip.active .r { color: var(--orange-d); }
+  .chip.done { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip.done .p { color: var(--yellow); }
+  .chip.done.active { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(249, 115, 22, .3); }
+  .chip.done .r::after { content: " ✓"; color: var(--yellow); }
+
+  /* ── 회차 메타 / 이동 ── */
+  .roundbar {
+    margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .roundbar .rlabel { font-size: 20px; font-weight: 900; letter-spacing: -.6px; }
+  .roundbar .rlabel span { color: var(--orange); }
+  .roundbar .rmeta { font-size: 11.5px; color: var(--muted); font-weight: 700; flex: 1 1 auto; min-width: 0; }
+  .navbtn {
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2); border-radius: 11px;
+    padding: 7px 11px; font-size: 12.5px; font-weight: 800;
+  }
+  .navbtn:hover { border-color: var(--orange-line); color: var(--orange-d); }
+  .navbtn:disabled { opacity: .35; cursor: default; }
+  select.round-select {
+    border: 1.5px solid var(--line); background: var(--card); border-radius: 11px; padding: 7px 9px;
+    font-size: 12.5px; font-weight: 800; color: var(--ink); max-width: 132px;
+  }
+
+  /* ── 본문 레이아웃 ── */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 10px; }
+  .play { min-width: 0; }
+
+  /* ── 단어 입력 패널 ── */
+  .panel {
+    position: sticky; top: 6px; z-index: 30;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 4px 16px rgba(24, 24, 24, .08);
+    padding: 10px 12px 9px;
+  }
+  .panel.is-active { border-color: var(--orange-line); }
+  .panel-top { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .p-badge {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 900; letter-spacing: -.2px; padding: 4px 9px; border-radius: 8px;
+    background: var(--line); color: var(--ink-2); white-space: nowrap;
+  }
+  .p-badge.dir-a { background: var(--orange); color: #fff; }
+  .p-badge.dir-d { background: var(--ink); color: var(--yellow); }
+  .p-clue { font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.45; flex: 1 1 180px; min-width: 0; padding-top: 1px; }
+  .p-clue.empty { color: var(--muted); font-weight: 700; }
+  .p-form { display: flex; gap: 7px; margin-top: 9px; }
+  .p-input {
+    flex: 1 1 auto; min-width: 0; border: 1.5px solid var(--line-2); border-radius: 12px;
+    padding: 10px 12px; font-size: 18px; font-weight: 800; color: var(--ink); background: #FAFAFA;
+    outline: none; letter-spacing: .5px; -webkit-appearance: none; appearance: none;
+  }
+  .p-input::placeholder { color: #A3A3A3; font-weight: 600; font-size: 14px; letter-spacing: 0; }
+  .p-input:focus { border-color: var(--orange); background: #fff; box-shadow: 0 0 0 3px rgba(249, 115, 22, .18); }
+  .p-input:disabled { background: #F1F1F1; color: #A3A3A3; }
+  .p-submit {
+    flex: 0 0 auto; border: 0; border-radius: 12px; padding: 0 16px; min-height: 46px;
+    background: var(--ink); color: #fff; font-size: 14px; font-weight: 900; letter-spacing: -.2px;
+  }
+  .p-submit:hover { background: var(--orange-d); }
+  .p-submit:disabled { opacity: .35; cursor: default; }
+  .p-msg { margin-top: 6px; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: var(--muted); min-height: 0; }
+  .p-msg:empty { display: none; }
+  .p-msg.ok { color: var(--orange-d); }
+  .p-msg.warn { color: var(--red-d); }
+
+  /* ── 퍼즐 격자 ── */
+  .board-wrap { margin-top: 12px; display: flex; justify-content: center; }
+  .board {
+    width: 100%; max-width: 470px; display: grid;
+    grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
+    gap: 2px; background: var(--ink); padding: 3px; border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(24, 24, 24, .12);
+  }
+  .cell { position: relative; aspect-ratio: 1 / 1; background: #fff; border-radius: 2px; overflow: hidden; }
+  .cell.block { background: var(--ink-2); }
+  .cell:not(.block) { cursor: pointer; }
+  .cell .num {
+    position: absolute; top: 2px; left: 4px; z-index: 2;
+    font-size: clamp(9px, 2.3vw, 12px); font-weight: 900; color: var(--ink); line-height: 1; pointer-events: none;
+  }
+  .cell input {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; outline: 0; background: transparent;
+    text-align: center; padding: 5px 0 0; margin: 0;
+    font-size: clamp(20px, 7vw, 34px); font-weight: 900; color: var(--ink); letter-spacing: -.5px;
+    pointer-events: none; -webkit-user-select: none; user-select: none; caret-color: transparent; cursor: pointer;
+  }
+  .cell.in-word { background: var(--orange-t); }
+  .cell.in-word .num { color: var(--orange-d); }
+  .cell.active { background: var(--orange-m); box-shadow: inset 0 0 0 3px var(--orange); }
+  .cell.active input { color: var(--orange-d); }
+  .cell.hinted { background: var(--yellow-t); }
+  .cell.hinted input { color: var(--orange-d); }
+  .cell.hinted::after {
+    content: ""; position: absolute; right: 5px; bottom: 5px; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--yellow-d); z-index: 2;
+  }
+  .cell.ok { background: var(--yellow-t); }
+  .cell.ok .num { color: var(--ink); }
+  .cell.bad { background: var(--red-t); }
+  .cell.bad input { color: var(--red-d); }
+  .cell.bad .num { color: var(--red-d); }
+  .cell.empty { box-shadow: inset 0 0 0 2px var(--yellow-d); }
+  .cell.in-word.active { box-shadow: inset 0 0 0 3px var(--orange); }
+
+  /* ── 버튼 ── */
+  .actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    flex: 1 1 auto; min-height: 46px; border-radius: 13px; padding: 9px 11px; font-size: 13.5px; font-weight: 900;
+    letter-spacing: -.3px; border: 1.5px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    white-space: nowrap;
+  }
+  .btn-grade { background: var(--orange); color: #fff; flex-basis: 100%; box-shadow: 0 2px 0 var(--orange-d); }
+  .btn-grade:hover { background: var(--orange-d); }
+  .btn-hint { background: var(--yellow-t); border-color: var(--yellow-d); color: var(--ink); }
+  .btn-hint:hover { background: #FEF08A; }
+  .btn-reset { background: var(--card); border-color: var(--line-2); color: var(--red-d); }
+  .btn-reset:hover { border-color: var(--red-line); background: #FFF5F5; }
+  .btn-print { background: var(--ink); color: #fff; }
+  .btn-print:hover { background: #000; }
+  .feedback {
+    margin-top: 10px; border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 13px;
+    font-size: 13px; font-weight: 700; line-height: 1.55; color: var(--ink-2); background: var(--card);
+  }
+  .feedback:empty { display: none; }
+  .feedback b { font-weight: 900; }
+  .feedback.good { background: var(--yellow-t2); border-color: var(--yellow-d); }
+  .feedback.bad { background: var(--red-t); border-color: var(--red-line); color: #7F1D1D; }
+  .feedback.warn { background: var(--orange-t); border-color: var(--orange-line); color: #7C2D12; }
+  .feedback.info { background: var(--card); border-color: var(--line); }
+
+  /* ── 열쇠 목록 ── */
+  .clues { display: grid; grid-template-columns: 1fr; gap: 12px; min-width: 0; }
+  .clue-col { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 11px 9px; box-shadow: var(--shadow); }
+  .clue-col h3 { margin: 0 0 8px; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 900; letter-spacing: -.4px; }
+  .clue-col h3 .tag {
+    font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 7px; letter-spacing: .2px;
+  }
+  .clue-col.acc h3 .tag { background: var(--orange); color: #fff; }
+  .clue-col.acc h3 .arr { color: var(--orange); font-weight: 900; margin-left: 2px; }
+  .clue-col.dwn h3 .tag { background: var(--ink); color: var(--yellow); }
+  .clue-col.dwn h3 .arr { color: var(--ink); font-weight: 900; margin-left: 2px; }
+  .clue-list { display: flex; flex-direction: column; gap: 5px; }
+  .clue {
+    width: 100%; text-align: left; background: transparent; border: 1.5px solid transparent; border-radius: 11px;
+    padding: 7px 8px; display: flex; align-items: flex-start; gap: 7px; color: var(--ink); font-size: 13px; line-height: 1.5;
+  }
+  .clue:hover { background: #FAFAFA; border-color: var(--line); }
+  .clue .no { flex: 0 0 auto; min-width: 19px; font-weight: 900; font-size: 13px; color: var(--ink); padding-top: 1px; }
+  .clue .dir { flex: 0 0 auto; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 5px; margin-top: 3px; }
+  .clue.a .dir { background: var(--orange-m); color: var(--orange-d); }
+  .clue.d .dir { background: var(--line); color: var(--ink-2); }
+  .clue .txt { min-width: 0; font-weight: 700; }
+  .clue .len { color: var(--muted); font-weight: 800; font-size: 11.5px; margin-left: 3px; white-space: nowrap; }
+  .clue .mark { margin-left: auto; flex: 0 0 auto; font-weight: 900; font-size: 13px; padding-left: 4px; }
+  .clue.active { background: var(--orange-t); border-color: var(--orange); }
+  .clue.active .no { color: var(--orange-d); }
+  .clue.solved { background: var(--yellow-t2); border-color: var(--yellow-d); }
+  .clue.solved .mark { color: var(--orange-d); }
+  .clue.wrong { background: #FFF5F5; border-color: var(--red-line); }
+  .clue.wrong .mark { color: var(--red-d); }
+  .clue.wrong .txt { color: #7F1D1D; }
+
+  .foot { margin-top: 16px; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* ── 데스크톱 ── */
+  @media (min-width: 600px) {
+    .actions .btn-grade { flex-basis: auto; }
+  }
+  @media (min-width: 900px) {
+    #app { padding: 20px 20px 44px; }
+    .layout { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .clues { grid-template-columns: 1fr; }
+    .hero { padding: 16px 20px; }
+  }
+  @media (min-width: 1040px) {
+    .clues { grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+
+  /* ── 인쇄(A4) ── */
+  #printSheet { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm 12mm 10mm; }
+    html, body { background: #fff !important; }
+    #app { display: none !important; }
+    #printSheet {
+      display: block !important; color: #111; background: #fff;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    .ps-head { text-align: center; margin-bottom: 4mm; }
+    .ps-title { font-family: "Noto Serif KR", "Batang", serif; font-size: 19pt; font-weight: 900; letter-spacing: -.5pt; margin: 0; }
+    .ps-title em { font-style: normal; color: #EA580C; }
+    .ps-sub { margin-top: 2mm; font-size: 9pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; font-weight: 600; }
+    .ps-grid {
+      width: 108mm; margin: 0 auto 5mm; display: grid; grid-template-columns: repeat(var(--ps-cols, 7), 1fr);
+      border: 1.6pt solid #222;
+    }
+    .ps-cell { position: relative; aspect-ratio: 1 / 1; border: .7pt solid #222; box-sizing: border-box; }
+    .ps-cell.ps-block { background: #222; }
+    .ps-num { position: absolute; top: .8mm; left: 1.2mm; font-size: 8.5pt; font-weight: 800; line-height: 1; }
+    .ps-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+    .ps-col { min-width: 0; }
+    .ps-col h3 { margin: 0 0 2mm; font-size: 11pt; font-weight: 900; padding-bottom: 1mm; border-bottom: 1.2pt solid #222; display: flex; align-items: baseline; gap: 2mm; }
+    .ps-col h3 small { font-size: 8pt; font-weight: 700; color: #555; }
+    .ps-clue { display: flex; gap: 1.6mm; font-size: 8.8pt; line-height: 1.5; margin-bottom: 1.8mm; break-inside: avoid; }
+    .ps-clue b { flex: 0 0 auto; min-width: 5mm; }
+    .ps-clue .ps-len { color: #666; font-weight: 700; white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hero">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div>
+        <h1>경제신문 <em>낱말퍼즐</em></h1>
+        <p class="sub">가로세로로 익히는 경제·시사 낱말 · 1회~14회 (원본 사진 14장)</p>
+      </div>
+    </div>
+    <div class="overall" aria-live="polite">
+      <div class="overall-pill">완료 <b id="ovDone">0</b> / 14회</div>
+      <div class="overall-sub">맞힌 단어 <b id="ovWords">0</b> / <span id="ovTotal">0</span></div>
+    </div>
+  </header>
+
+  <nav class="round-nav" id="roundNav" aria-label="회차 선택"></nav>
+
+  <div class="roundbar">
+    <button class="navbtn" id="prevBtn" type="button" aria-label="이전 회차">◀ 이전</button>
+    <div class="rlabel" id="roundLabel">1<span>회</span></div>
+    <div class="rmeta" id="roundMeta"></div>
+    <select class="round-select" id="roundSelect" aria-label="회차 선택"></select>
+    <button class="navbtn" id="nextBtn" type="button" aria-label="다음 회차">다음 ▶</button>
+  </div>
+
+  <main class="layout">
+    <section class="play" aria-label="퍼즐 풀이">
+      <div class="panel" id="wordPanel">
+        <div class="panel-top">
+          <span class="p-badge" id="pBadge">단어 선택</span>
+          <span class="p-clue empty" id="pClue">격자 칸이나 가로·세로 열쇠를 누르면 여기에 열쇠가 표시돼요.</span>
+        </div>
+        <form class="p-form" id="wordForm" autocomplete="off" novalidate>
+          <input class="p-input" id="wordInput" type="text" lang="ko" inputmode="text" enterkeyhint="done"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                 placeholder="단어를 입력하세요" aria-label="정답 단어 입력" disabled />
+          <button class="p-submit" id="wordSubmit" type="submit" disabled>입력</button>
+        </form>
+        <div class="p-msg" id="pMsg"></div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="낱말퍼즐 격자"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-grade" id="gradeBtn" type="button">채점하기</button>
+        <button class="btn btn-hint" id="hintBtn" type="button">💡 한 글자 힌트</button>
+        <button class="btn btn-reset" id="resetBtn" type="button">초기화</button>
+        <button class="btn btn-print" id="printBtn" type="button">🖨️ 인쇄</button>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+
+    <section class="clues" aria-label="열쇠">
+      <div class="clue-col acc">
+        <h3><span class="tag">가로</span> 열쇠 <span class="arr">→</span></h3>
+        <div class="clue-list" id="acrossList"></div>
+      </div>
+      <div class="clue-col dwn">
+        <h3><span class="tag">세로</span> 열쇠 <span class="arr">↓</span></h3>
+        <div class="clue-list" id="downList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="foot">입력한 내용은 이 기기의 브라우저에만 자동 저장돼요 · 경제신문 낱말퍼즐 1~14회</div>
+</div>
+
+<div id="printSheet" aria-hidden="true"></div>
+
+<script src="puzzles.js?v=20261221a"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA = window.ECON_PUZZLES;
+  var ROUNDS = DATA.rounds;
+  var KEY = 'econ-puzzle-v1';
+  var MAX_ROUND = ROUNDS.length;
+
+  var state = { lastRound: 1, rounds: {} };
+  var cur = 1;
+  var ctx = null;
+  var selId = null;
+  var activeCell = null;
+  var composing = false;
+  var lastCommitAt = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {};
+
+  /* ── 유틸 ── */
+  function hangulChars(s) {
+    var m = String(s || '').match(/[가-힣]/g);
+    return m ? m.join('') : '';
+  }
+  function cellKey(r, c) { return r + ',' + c; }
+  function cellsOf(e) {
+    var out = [];
+    for (var i = 0; i < e.len; i++) out.push(e.dir === 'A' ? [e.row, e.col + i] : [e.row + i, e.col]);
+    return out;
+  }
+  function dirLabel(d) { return d === 'A' ? '가로' : '세로'; }
+
+  /* ── 상태 ── */
+  function emptyRound() {
+    return { entries: {}, order: [], hints: [], graded: false, completed: false, sel: null, active: null };
+  }
+  function R(rid) {
+    rid = String(rid);
+    if (!state.rounds[rid]) state.rounds[rid] = emptyRound();
+    var r = state.rounds[rid];
+    if (!r.entries) r.entries = {};
+    if (!Array.isArray(r.order)) r.order = [];
+    if (!Array.isArray(r.hints)) r.hints = [];
+    return r;
+  }
+  function saveState() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== 'object') return;
+      if (s.rounds && typeof s.rounds === 'object') state.rounds = s.rounds;
+      if (typeof s.lastRound === 'number' && s.lastRound >= 1 && s.lastRound <= MAX_ROUND) state.lastRound = s.lastRound;
+    } catch (e) {}
+  }
+
+  /* ── 회차 컨텍스트 ── */
+  function buildCtx(rid) {
+    var rd = null;
+    for (var i = 0; i < ROUNDS.length; i++) if (ROUNDS[i].id === rid) rd = ROUNDS[i];
+    var byId = {}, byCell = {}, canon = [], totalCells = 0;
+    rd.entries.forEach(function (e) {
+      byId[e.id] = e;
+      var cs = cellsOf(e);
+      cs.forEach(function (rc, idx) {
+        var k = cellKey(rc[0], rc[1]);
+        (byCell[k] = byCell[k] || []).push(e.id);
+        if (!canon[rc[0]]) canon[rc[0]] = [];
+        canon[rc[0]][rc[1]] = e.answer[idx];
+      });
+    });
+    for (var r = 0; r < rd.rows; r++) {
+      for (var c = 0; c < rd.cols; c++) if (rd.grid[r][c] !== '#') totalCells++;
+    }
+    return { rd: rd, byId: byId, byCell: byCell, canon: canon, totalCells: totalCells };
+  }
+
+  /* ── 셀 글자 ── */
+  function cellLetter(r, c) {
+    var data = R(cur);
+    var k = cellKey(r, c);
+    if (data.hints.indexOf(k) >= 0) return ctx.canon[r][c];
+    for (var i = data.order.length - 1; i >= 0; i--) {
+      var id = data.order[i];
+      var word = data.entries[id];
+      if (!word) continue;
+      var e = ctx.byId[id];
+      if (!e) continue;
+      var idx = -1;
+      if (e.dir === 'A') { if (r === e.row && c >= e.col && c < e.col + e.len) idx = c - e.col; }
+      else { if (c === e.col && r >= e.row && r < e.row + e.len) idx = r - e.row; }
+      if (idx >= 0 && word.charAt(idx)) return word.charAt(idx);
+    }
+    return '';
+  }
+  function entryCorrect(e) { return R(cur).entries[e.id] === e.answer; }
+  function counts() {
+    var data = R(cur);
+    var totalEntries = ctx.rd.entries.length, correctEntries = 0;
+    ctx.rd.entries.forEach(function (e) { if (entryCorrect(e)) correctEntries++; });
+    var filledCells = 0, correctCells = 0, wrongCells = 0;
+    for (var r = 0; r < ctx.rd.rows; r++) {
+      for (var c = 0; c < ctx.rd.cols; c++) {
+        if (ctx.rd.grid[r][c] === '#') continue;
+        var ch = cellLetter(r, c);
+        if (ch) {
+          filledCells++;
+          if (ch === ctx.canon[r][c]) correctCells++; else wrongCells++;
+        }
+      }
+    }
+    return {
+      totalEntries: totalEntries, correctEntries: correctEntries,
+      totalCells: ctx.totalCells, filledCells: filledCells, correctCells: correctCells, wrongCells: wrongCells,
+      emptyCells: ctx.totalCells - filledCells, done: correctEntries === totalEntries
+    };
+  }
+  function roundProgress(rid) {
+    var rc = buildCtx(rid), data = R(rid);
+    var correct = 0;
+    rc.rd.entries.forEach(function (e) { if (data.entries[e.id] === e.answer) correct++; });
+    return { correct: correct, total: rc.rd.entries.length, done: correct === rc.rd.entries.length };
+  }
+
+  /* ── DOM 만들기 ── */
+  function initDom() {
+    ['roundNav', 'roundLabel', 'roundMeta', 'roundSelect', 'prevBtn', 'nextBtn', 'wordPanel', 'pBadge', 'pClue',
+      'wordForm', 'wordInput', 'wordSubmit', 'pMsg', 'board', 'gradeBtn', 'hintBtn', 'resetBtn', 'printBtn',
+      'feedback', 'acrossList', 'downList', 'printSheet', 'ovDone', 'ovWords', 'ovTotal'].forEach(function (id) {
+        el[id] = $(id);
+      });
+  }
+
+  /* ── 회차 이동 ── */
+  function switchRound(rid, opts) {
+    opts = opts || {};
+    if (rid < 1) rid = 1; if (rid > MAX_ROUND) rid = MAX_ROUND;
+    if (opts.save !== false) { state.lastRound = rid; saveState(); }
+    cur = rid;
+    ctx = buildCtx(cur);
+    var data = R(cur);
+    var keepSel = data.sel && ctx.byId[data.sel] ? data.sel : null;
+    if (keepSel) {
+      selId = keepSel;
+      activeCell = Array.isArray(data.active) && data.active.length === 2 ? data.active : null;
+    } else {
+      var firstUn = ctx.rd.entries.filter(function (e) { return data.entries[e.id] !== e.answer; })[0] || ctx.rd.entries[0];
+      selId = firstUn ? firstUn.id : null;
+      activeCell = selId ? cellsOf(ctx.byId[selId])[0] : null;
+      data.sel = selId; data.active = activeCell;
+    }
+    el.wordInput.value = '';
+    setMsg('', '');
+    renderRoundHeader();
+    renderNav();
+    renderBoard();
+    renderClues();
+    updatePanel();
+    applyStates();
+    buildPrintSheet();
+    refreshOverall();
+    // hide feedback except completed banner
+    el.feedback.className = 'feedback';
+    el.feedback.innerHTML = '';
+    var c = counts();
+    if (c.done) showCompletedBanner();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function renderRoundHeader() {
+    el.roundLabel.innerHTML = cur + '<span>회</span>';
+    var ac = ctx.rd.entries.filter(function (e) { return e.dir === 'A'; }).length;
+    var dc = ctx.rd.entries.filter(function (e) { return e.dir === 'D'; }).length;
+    var photo = (ctx.rd.photo || '').split('-')[0];
+    el.roundMeta.textContent = '사진 ' + photo + ' · 가로 ' + ac + ' · 세로 ' + dc + ' · ' + ctx.rd.entries.length + '단어';
+    el.prevBtn.disabled = cur <= 1;
+    el.nextBtn.disabled = cur >= MAX_ROUND;
+    el.printBtn.setAttribute('aria-label', cur + '회 퍼즐 인쇄');
+  }
+
+  function renderNav() {
+    var frag = document.createDocumentFragment();
+    ROUNDS.forEach(function (rd) {
+      var info = roundProgress(rd.id);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (rd.id === cur ? ' active' : '') + (info.done ? ' done' : '');
+      b.setAttribute('aria-pressed', rd.id === cur ? 'true' : 'false');
+      b.setAttribute('aria-label', rd.id + '회' + (info.done ? ' 완료' : ' ' + info.correct + '/' + info.total + '단어'));
+      b.innerHTML = '<span class="r">' + rd.id + '회</span><span class="p">' + (info.done ? '완료' : info.correct + '/' + info.total) + '</span>';
+      b.addEventListener('click', function () { switchRound(rd.id); });
+      frag.appendChild(b);
+    });
+    el.roundNav.innerHTML = '';
+    el.roundNav.appendChild(frag);
+    // select
+    var optHtml = '';
+    ROUNDS.forEach(function (rd) {
+      var info = roundProgress(rd.id);
+      optHtml += '<option value="' + rd.id + '"' + (rd.id === cur ? ' selected' : '') + '>' + rd.id + '회' +
+        (info.done ? ' ✓ 완료' : ' (' + info.correct + '/' + info.total + ')') + '</option>';
+    });
+    el.roundSelect.innerHTML = optHtml;
+    // keep active chip visible
+    var act = el.roundNav.querySelector('.chip.active');
+    if (act && act.scrollIntoView) {
+      var nav = el.roundNav;
+      var target = act.offsetLeft - nav.clientWidth / 2 + act.clientWidth / 2;
+      if (target > 0 && nav.scrollTo) nav.scrollTo({ left: target, behavior: 'smooth' });
+    }
+  }
+
+  function refreshOverall() {
+    var doneRounds = 0, totalWords = 0, totalEntries = 0;
+    ROUNDS.forEach(function (rd) {
+      var info = roundProgress(rd.id);
+      if (info.done) doneRounds++;
+      totalWords += info.correct;
+      totalEntries += info.total;
+    });
+    el.ovDone.textContent = doneRounds;
+    el.ovWords.textContent = totalWords;
+    el.ovTotal.textContent = totalEntries;
+  }
+
+  /* ── 격자 렌더 ── */
+  function renderBoard() {
+    el.board.innerHTML = '';
+    el.board.style.setProperty('--cols', ctx.rd.cols);
+    var frag = document.createDocumentFragment();
+    for (var r = 0; r < ctx.rd.rows; r++) {
+      for (var c = 0; c < ctx.rd.cols; c++) {
+        var v = ctx.rd.grid[r][c];
+        var cell = document.createElement('div');
+        if (v === '#') {
+          cell.className = 'cell block';
+          cell.setAttribute('aria-hidden', 'true');
+          frag.appendChild(cell);
+          continue;
+        }
+        cell.className = 'cell';
+        cell.dataset.r = r; cell.dataset.c = c;
+        cell.setAttribute('role', 'gridcell');
+        if (v !== '.') {
+          var num = document.createElement('span');
+          num.className = 'num';
+          num.textContent = v;
+          cell.appendChild(num);
+        }
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.readOnly = true;
+        inp.tabIndex = -1;
+        inp.setAttribute('inputmode', 'none');
+        inp.setAttribute('aria-label', (r + 1) + '행 ' + (c + 1) + '열 칸');
+        cell.appendChild(inp);
+        (function (rr, cc) {
+          cell.addEventListener('click', function () { onCellClick(rr, cc); });
+        })(r, c);
+        frag.appendChild(cell);
+      }
+    }
+    el.board.appendChild(frag);
+  }
+  function cellEl(r, c) {
+    return el.board.querySelector('.cell[data-r="' + r + '"][data-c="' + c + '"]');
+  }
+
+  /* ── 열쇠 렌더 ── */
+  function renderClues() {
+    el.acrossList.innerHTML = '';
+    el.downList.innerHTML = '';
+    ['A', 'D'].forEach(function (dir) {
+      var box = dir === 'A' ? el.acrossList : el.downList;
+      ctx.rd.entries.filter(function (e) { return e.dir === dir; })
+        .sort(function (a, b) { return a.num - b.num; })
+        .forEach(function (e) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'clue ' + (dir === 'A' ? 'a' : 'd');
+          b.dataset.id = e.id;
+          b.innerHTML = '<span class="no">' + e.num + '</span>' +
+            '<span class="dir">' + dirLabel(e.dir) + '</span>' +
+            '<span class="txt">' + escapeHtml(e.clue) + '<span class="len">(' + e.len + '글자)</span></span>' +
+            '<span class="mark"></span>';
+          b.addEventListener('click', function () { selectEntry(e.id, null, true); });
+          box.appendChild(b);
+        });
+    });
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]; });
+  }
+
+  /* ── 상태 반영 ── */
+  function applyStates() {
+    var data = R(cur);
+    var sel = selId ? ctx.byId[selId] : null;
+    var selCells = {};
+    if (sel) cellsOf(sel).forEach(function (rc) { selCells[cellKey(rc[0], rc[1])] = true; });
+    var hintSet = {};
+    data.hints.forEach(function (k) { hintSet[k] = true; });
+    var graded = !!data.graded;
+    for (var r = 0; r < ctx.rd.rows; r++) {
+      for (var c = 0; c < ctx.rd.cols; c++) {
+        if (ctx.rd.grid[r][c] === '#') continue;
+        var cell = cellEl(r, c);
+        if (!cell) continue;
+        var inp = cell.querySelector('input');
+        var ch = cellLetter(r, c);
+        if (inp.value !== ch) inp.value = ch;
+        var k = cellKey(r, c);
+        cell.classList.toggle('in-word', !!selCells[k]);
+        cell.classList.toggle('active', !!(activeCell && activeCell[0] === r && activeCell[1] === c));
+        cell.classList.toggle('hinted', !!hintSet[k] && !graded);
+        cell.classList.remove('ok', 'bad', 'empty');
+        if (graded) {
+          if (!ch) cell.classList.add('empty');
+          else if (ch === ctx.canon[r][c]) cell.classList.add('ok');
+          else cell.classList.add('bad');
+        }
+      }
+    }
+    // clues
+    var items = el.acrossList.querySelectorAll('.clue'), i;
+    for (i = 0; i < items.length; i++) applyClueState(items[i]);
+    items = el.downList.querySelectorAll('.clue');
+    for (i = 0; i < items.length; i++) applyClueState(items[i]);
+
+    function applyClueState(btn) {
+      var e = ctx.byId[btn.dataset.id];
+      if (!e) return;
+      var ok = entryCorrect(e);
+      btn.classList.toggle('active', e.id === selId);
+      btn.classList.toggle('solved', ok && (graded || data.completed));
+      btn.classList.toggle('wrong', graded && !!data.entries[e.id] && !ok);
+      var mark = btn.querySelector('.mark');
+      mark.textContent = (ok && (graded || data.completed)) ? '✓' : (graded && data.entries[e.id] && !ok ? '✗' : '');
+      if (e.id === selId) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
+    }
+  }
+
+  /* ── 패널 ── */
+  function updatePanel() {
+    var e = selId ? ctx.byId[selId] : null;
+    if (!e) {
+      el.pBadge.className = 'p-badge';
+      el.pBadge.textContent = '단어 선택';
+      el.pClue.className = 'p-clue empty';
+      el.pClue.textContent = '격자 칸이나 가로·세로 열쇠를 누르면 여기에 열쇠가 표시돼요.';
+      el.wordInput.disabled = true;
+      el.wordSubmit.disabled = true;
+      el.wordInput.placeholder = '단어를 입력하세요';
+      el.wordPanel.classList.remove('is-active');
+      return;
+    }
+    el.pBadge.className = 'p-badge ' + (e.dir === 'A' ? 'dir-a' : 'dir-d');
+    el.pBadge.textContent = e.num + '번 ' + dirLabel(e.dir) + ' · ' + e.len + '글자';
+    el.pClue.className = 'p-clue';
+    el.pClue.textContent = e.clue;
+    el.wordInput.disabled = false;
+    el.wordSubmit.disabled = false;
+    el.wordInput.placeholder = e.len + '글자 단어를 입력하세요';
+    el.wordPanel.classList.add('is-active');
+  }
+  function setMsg(text, kind) {
+    el.pMsg.className = 'p-msg' + (kind ? ' ' + kind : '');
+    el.pMsg.textContent = text || '';
+  }
+  function showFeedback(html, kind) {
+    el.feedback.className = 'feedback' + (kind ? ' ' + kind : '');
+    el.feedback.innerHTML = html;
+  }
+  function clearFeedback() { el.feedback.className = 'feedback'; el.feedback.innerHTML = ''; }
+
+  /* ── 선택 ── */
+  function selectEntry(id, cell, focus) {
+    if (!ctx.byId[id]) return;
+    selId = id;
+    if (cell) activeCell = cell;
+    else activeCell = cellsOf(ctx.byId[id])[0];
+    var data = R(cur);
+    data.sel = selId; data.active = activeCell;
+    saveState();
+    applyStates();
+    updatePanel();
+    if (focus) focusInput();
+  }
+  function focusInput() {
+    if (el.wordInput.disabled) return;
+    try { el.wordInput.focus({ preventScroll: true }); } catch (e) { el.wordInput.focus(); }
+  }
+  function onCellClick(r, c) {
+    var ids = ctx.byCell[cellKey(r, c)] || [];
+    if (!ids.length) return;
+    var pick;
+    if (selId && ids.indexOf(selId) >= 0) {
+      var other = ids.filter(function (id) { return id !== selId; })[0];
+      pick = other || selId;
+    } else {
+      pick = ids.filter(function (id) { return ctx.byId[id].dir === 'A'; })[0] || ids[0];
+    }
+    selectEntry(pick, [r, c], true);
+  }
+
+  /* ── 입력 확정 ── */
+  function submitWord(explicit) {
+    var e = selId ? ctx.byId[selId] : null;
+    if (!e) { setMsg('먼저 격자 칸이나 열쇠를 눌러 단어를 선택해 주세요.', 'warn'); return; }
+    var chars = hangulChars(el.wordInput.value);
+    if (!chars.length) {
+      if (explicit && Date.now() - lastCommitAt > 1200) { setMsg('한글 단어를 입력해 주세요.', 'warn'); focusInput(); }
+      return;
+    }
+    if (chars.length !== e.len) {
+      if (explicit) { setMsg('이 열쇠는 ' + e.len + '글자예요. 지금 ' + chars.length + '글자 입력했어요.', 'warn'); focusInput(); }
+      return;
+    }
+    commitWord(e, chars);
+  }
+  function commitWord(e, chars) {
+    var data = R(cur);
+    if (data.graded) { clearGrading(); clearFeedback(); }
+    data.entries[e.id] = chars;
+    data.order = data.order.filter(function (x) { return x !== e.id; });
+    data.order.push(e.id);
+    cellsOf(e).forEach(function (rc) {
+      var k = cellKey(rc[0], rc[1]);
+      var i = data.hints.indexOf(k);
+      if (i >= 0) data.hints.splice(i, 1);
+    });
+    el.wordInput.value = '';
+    lastCommitAt = Date.now();
+    saveState();
+    applyStates();
+    updateProgressUi();
+    setMsg(e.num + '번 ' + dirLabel(e.dir) + ' 단어를 격자에 채웠어요. 고치려면 다시 입력하세요.', 'ok');
+    var c = counts();
+    if (c.done) {
+      if (!data.completed) {
+        data.completed = true;
+        saveState();
+      }
+      showCompletedBanner();
+      applyStates();
+    } else if (data.completed) {
+      data.completed = false;
+      saveState();
+      clearFeedback();
+      applyStates();
+    }
+    focusInput();
+  }
+  function tryAutoCommit() {
+    if (composing) return;
+    var e = selId ? ctx.byId[selId] : null;
+    if (!e) return;
+    var chars = hangulChars(el.wordInput.value);
+    if (chars.length === e.len) submitWord(false);
+  }
+
+  function updateProgressUi() {
+    renderNav();
+    refreshOverall();
+  }
+
+  function showCompletedBanner() {
+    var c = counts();
+    showFeedback('🎉 <b>' + cur + '회 낱말퍼즐을 모두 맞혔어요!</b> 맞힌 단어 <b>' + c.correctEntries + ' / ' + c.totalEntries +
+      '</b> · 맞힌 칸 <b>' + c.correctCells + ' / ' + c.totalCells + '</b><br>다음 회차에 도전해 보세요!', 'good');
+  }
+
+  /* ── 채점 ── */
+  function clearGrading() {
+    var data = R(cur);
+    data.graded = false;
+    saveState();
+  }
+  function grade() {
+    var data = R(cur);
+    var c = counts();
+    if (c.filledCells === 0) {
+      showFeedback('아직 채운 칸이 없어요. 격자 칸을 눌러 단어를 입력한 뒤 채점해 보세요.', 'warn');
+      setMsg('먼저 단어를 입력해 주세요.', 'warn');
+      return;
+    }
+    data.graded = true;
+    if (c.done) data.completed = true;
+    setMsg('', '');
+    saveState();
+    applyStates();
+    updateProgressUi();
+    if (c.done) {
+      var usedHints = data.hints.length;
+      showFeedback('🎉 <b>완벽 정답!</b> 맞힌 단어 <b>' + c.correctEntries + ' / ' + c.totalEntries + '</b> · 맞힌 칸 <b>' + c.correctCells + ' / ' + c.totalCells +
+        '</b><br>모든 교차 글자와 열쇠를 정확히 맞혔어요.' + (usedHints ? ' (힌트 ' + usedHints + '칸 사용)' : ''), 'good');
+    } else {
+      var sub = c.wrongCells > 0
+        ? '빨간 칸은 틀린 글자, 노란 점선 칸은 비어 있어요. 열쇠를 다시 읽고 고쳐 보세요.'
+        : (c.emptyCells > 0 ? '틀린 칸은 없어요! 노란 점선으로 표시된 빈칸을 채워 보세요.' : '조금만 더 다듬어 보세요.');
+      showFeedback('📊 맞힌 단어 <b>' + c.correctEntries + ' / ' + c.totalEntries + '</b> · 맞힌 칸 <b>' + c.correctCells + ' / ' + c.totalCells +
+        '</b><br>' + sub, c.wrongCells > 0 ? 'bad' : 'warn');
+    }
+  }
+
+  /* ── 한 글자 힌트 ── */
+  function hintOne() {
+    var data = R(cur);
+    var e = selId ? ctx.byId[selId] : null;
+    if (!e || entryCorrect(e)) {
+      e = ctx.rd.entries.filter(function (w) { return !entryCorrect(w); })[0] || null;
+    }
+    if (!e) {
+      showFeedback('🎉 모든 단어를 이미 맞혔어요! <b>채점하기</b>로 최종 점검해 보세요.', 'good');
+      return;
+    }
+    var cs = cellsOf(e);
+    var idx = -1;
+    for (var i = 0; i < cs.length; i++) {
+      if (cellLetter(cs[i][0], cs[i][1]) !== ctx.canon[cs[i][0]][cs[i][1]]) { idx = i; break; }
+    }
+    if (idx < 0) {
+      // 글자는 모두 맞지만 단어가 정답으로 입력되지 않은 경우
+      idx = 0;
+    }
+    if (data.graded) { clearGrading(); clearFeedback(); }
+    var target = cs[idx];
+    var k = cellKey(target[0], target[1]);
+    if (data.hints.indexOf(k) < 0) data.hints.push(k);
+    // 이 칸에 틀린 글자를 덮고 있던 입력 단어가 있다면 그 칸 글자만 힌트가 이김(cellLetter가 힌트 우선)
+    selId = e.id;
+    activeCell = [target[0], target[1]];
+    data.sel = selId; data.active = activeCell;
+    saveState();
+    applyStates();
+    updatePanel();
+    var ch = ctx.canon[target[0]][target[1]];
+    setMsg('💡 ' + e.num + '번 ' + dirLabel(e.dir) + ' 열쇠의 ' + (idx + 1) + '번째 글자 ‘' + ch + '’을(를) 채워 넣었어요. 노란 칸이 힌트예요.', 'ok');
+    updateProgressUi();
+    focusInput();
+  }
+
+  /* ── 초기화 ── */
+  function resetRound() {
+    if (!confirm(cur + '회 낱말퍼즐에 입력한 내용을 모두 지우시겠습니까?')) return;
+    state.rounds[String(cur)] = emptyRound();
+    selId = null; activeCell = null;
+    el.wordInput.value = '';
+    setMsg('', '');
+    clearFeedback();
+    saveState();
+    // select first entry again
+    var data = R(cur);
+    var first = ctx.rd.entries[0];
+    selId = first ? first.id : null;
+    activeCell = first ? cellsOf(first)[0] : null;
+    data.sel = selId; data.active = activeCell;
+    saveState();
+    renderBoard();
+    renderClues();
+    updatePanel();
+    applyStates();
+    updateProgressUi();
+  }
+
+  /* ── 인쇄 ── */
+  function buildPrintSheet() {
+    var rd = ctx.rd;
+    var wrap = el.printSheet;
+    wrap.innerHTML = '';
+    var head = document.createElement('div'); head.className = 'ps-head';
+    var title = document.createElement('div'); title.className = 'ps-title';
+    title.innerHTML = '경제신문 낱말퍼즐 <em>' + cur + '회</em>';
+    var sub = document.createElement('div'); sub.className = 'ps-sub';
+    var ac = rd.entries.filter(function (e) { return e.dir === 'A'; }).length;
+    var dc = rd.entries.filter(function (e) { return e.dir === 'D'; }).length;
+    sub.innerHTML = '<span>이름: ______________ &nbsp; 날짜: ______월 ______일</span><span>가로 ' + ac + ' · 세로 ' + dc + ' · 총 ' + rd.entries.length + '단어</span>';
+    head.appendChild(title); head.appendChild(sub); wrap.appendChild(head);
+
+    var grid = document.createElement('div'); grid.className = 'ps-grid';
+    grid.style.setProperty('--ps-cols', rd.cols);
+    for (var r = 0; r < rd.rows; r++) {
+      for (var c = 0; c < rd.cols; c++) {
+        var v = rd.grid[r][c];
+        var pc = document.createElement('div');
+        if (v === '#') { pc.className = 'ps-cell ps-block'; }
+        else {
+          pc.className = 'ps-cell';
+          if (v !== '.') { var n = document.createElement('span'); n.className = 'ps-num'; n.textContent = v; pc.appendChild(n); }
+        }
+        grid.appendChild(pc);
+      }
+    }
+    wrap.appendChild(grid);
+
+    var clues = document.createElement('div'); clues.className = 'ps-clues';
+    [['A', '가로 열쇠'], ['D', '세로 열쇠']].forEach(function (pair) {
+      var col = document.createElement('div'); col.className = 'ps-col';
+      var h3 = document.createElement('h3');
+      h3.innerHTML = pair[1] + ' <small>' + (pair[0] === 'A' ? '→' : '↓') + '</small>';
+      col.appendChild(h3);
+      rd.entries.filter(function (e) { return e.dir === pair[0]; })
+        .sort(function (a, b) { return a.num - b.num; })
+        .forEach(function (e) {
+          var line = document.createElement('div'); line.className = 'ps-clue';
+          var no = document.createElement('b'); no.textContent = e.num + '.';
+          var txt = document.createElement('span');
+          txt.innerHTML = escapeHtml(e.clue) + ' <span class="ps-len">(' + e.len + '글자)</span>';
+          line.appendChild(no); line.appendChild(txt);
+          col.appendChild(line);
+        });
+      clues.appendChild(col);
+    });
+    wrap.appendChild(clues);
+  }
+  function doPrint() {
+    buildPrintSheet();
+    window.print();
+  }
+
+  /* ── 이벤트 ── */
+  function bind() {
+    el.roundSelect.addEventListener('change', function () { switchRound(parseInt(el.roundSelect.value, 10)); });
+    el.prevBtn.addEventListener('click', function () { switchRound(cur - 1); });
+    el.nextBtn.addEventListener('click', function () { switchRound(cur + 1); });
+    el.wordForm.addEventListener('submit', function (ev) { ev.preventDefault(); submitWord(true); });
+    el.wordInput.addEventListener('compositionstart', function () { composing = true; });
+    el.wordInput.addEventListener('compositionend', function () {
+      composing = false;
+      setTimeout(tryAutoCommit, 0);
+    });
+    el.wordInput.addEventListener('input', function (ev) {
+      if (composing || (ev && ev.isComposing)) return;
+      tryAutoCommit();
+    });
+    el.gradeBtn.addEventListener('click', grade);
+    el.hintBtn.addEventListener('click', hintOne);
+    el.resetBtn.addEventListener('click', resetRound);
+    el.printBtn.addEventListener('click', doPrint);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { el.wordInput.blur(); }
+    });
+  }
+
+  function init() {
+    initDom();
+    loadState();
+    bind();
+    var start = state.lastRound || 1;
+    switchRound(start, { save: false });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
