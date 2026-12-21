@@ -1,3 +1,4 @@
 src-crops/
 test_local.py
 __pycache__/
+verify_live.py
